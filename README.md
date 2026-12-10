@@ -27,14 +27,15 @@
 - **图鉴和成就**：颜色图鉴、品类分布、不重样搭配数和 9 个成就徽章。
 - **备份与初始化**：导出、导入 JSON，照片一起保存；一键初始化成空衣柜，从零开始。
 - **人民币和日元**：每件衣服录入时自己选 RMB 或 JPY；合计按设置里的汇率换算成统计货币。
-- **精品店式界面**：纯白底、居中字标、浅灰“橱窗”展示穿得最多的一件，商品格子和胶囊按钮，编辑面板从右侧滑出；自动适配手机，支持深色模式。
+- **精品店式界面**：纯白底、居中字标、浅灰“橱窗”展示穿得最多的一件，商品格子和胶囊按钮，编辑面板从右侧滑出；自动适配手机。
+- **浅色 / 深色**：右上角的太阳 / 月亮按钮切换，默认浅色，选择会记在浏览器里。
 - **零依赖**：整个应用是一个 `index.html`，没有构建步骤。
 
 ### 页面模块
 
 | 模块 | 内容 |
 |---|---|
-| 顶栏 | 左边导航，中间字标，右边“+”添加按钮（手机上导航在底部） |
+| 顶栏 | 左边导航，中间字标，右边浅色 / 深色切换和“+”添加按钮（手机上导航在底部） |
 | 橱窗 | 穿得最多的一件，点击查看 |
 | 数字 | 收藏件数、本月新收 / 每月上限、总穿着次数、冷静期省下的钱 |
 | 衣柜 · 品类 | 按品类筛选，右上角是件数 |
@@ -161,14 +162,15 @@ My Closet is for the clothes you already own. Every piece becomes a numbered swi
 - **Collection and badges**: colour collection, category breakdown, outfit combinations and 9 badges.
 - **Backup and reset**: export and import JSON, photos included; reset to an empty closet in one click to start from scratch.
 - **RMB and JPY**: choose RMB or JPY for each piece as you add it; totals are converted to your stats currency at the rate in Settings.
-- **Boutique look**: pure white ground, centred wordmark, a pale stone “window” showing your most-worn piece, product tiles, pill buttons and a drawer that slides in from the right; adapts to phones and supports dark mode.
+- **Boutique look**: pure white ground, centred wordmark, a pale stone “window” showing your most-worn piece, product tiles, pill buttons and a drawer that slides in from the right; adapts to phones.
+- **Light / dark**: switch with the sun / moon button at the top right; light by default, and the choice is remembered in the browser.
 - **Zero dependencies**: the whole app is one `index.html` with no build step.
 
 ### Page sections
 
 | Section | Contents |
 |---|---|
-| Top bar | Navigation on the left, wordmark in the middle, “+” add button on the right (navigation moves to the bottom on phones) |
+| Top bar | Navigation on the left, wordmark in the middle, light / dark switch and “+” add button on the right (navigation moves to the bottom on phones) |
 | Window | Your most-worn piece; tap to open it |
 | Figures | Pieces owned, new this month / monthly limit, total wears, money saved by cooling off |
 | Closet · categories | Filter by category, with counts |
@@ -274,14 +276,15 @@ docs/preview.jpg              README screenshot
 - **図鑑と実績**：色の図鑑、カテゴリ別の内訳、コーディネートの組み合わせ数、9 つの実績バッジ。
 - **バックアップと初期化**：JSON の書き出し・読み込み（写真も含む）。ワンクリックで空のクローゼットに初期化し、ゼロから始められます。
 - **人民元と日本円**：服ごとに登録時に RMB か JPY を選べます。合計は設定のレートで集計通貨に換算します。
-- **ブティック風のデザイン**：真っ白な地、中央のワードマーク、いちばん着た 1 着を飾る淡いグレーの「ウインドウ」、商品タイル、丸いボタン、右から開く編集パネル。スマホ対応、ダークモード対応。
+- **ブティック風のデザイン**：真っ白な地、中央のワードマーク、いちばん着た 1 着を飾る淡いグレーの「ウインドウ」、商品タイル、丸いボタン、右から開く編集パネル。スマホ対応。
+- **ライト / ダーク**：右上の太陽 / 月のボタンで切り替え。既定はライトで、選択はブラウザに保存されます。
 - **依存ゼロ**：アプリ全体が `index.html` 1 枚で、ビルド不要です。
 
 ### 画面構成
 
 | セクション | 内容 |
 |---|---|
-| トップバー | 左にナビ、中央にワードマーク、右に「+」追加ボタン（スマホではナビが下に移動） |
+| トップバー | 左にナビ、中央にワードマーク、右にライト / ダーク切り替えと「+」追加ボタン（スマホではナビが下に移動） |
 | ウインドウ | いちばん着た 1 着。タップで開きます |
 | 数字 | 所持数、今月の新入り / 月の上限、合計着用回数、クールダウンで節約した金額 |
 | クローゼット · カテゴリ | カテゴリで絞り込み、枚数つき |
