@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>我的衣柜</title>
-<meta name="claude:search" content="一个管理自己已有衣服的衣柜收藏 App，每件衣服是一张带编号的吊牌卡片，记录品类、颜色、季节、价格和穿着次数，穿得越多等级越高。想买新衣服时先放进冷静期，页面会提示你已经有几件同类。还有颜色图鉴、成就和每次穿着成本统计，类似衣柜图鉴、穿搭记录或防剁手清单，可以导出和导入 JSON 备份。整体是 ins 风的极简时尚杂志风格：米白底色、黑色细线、衬线数字和 4:5 的商品照式卡片。">
+<meta name="claude:search" content="一个管理自己已有衣服的衣柜收藏 App，每件衣服是一张带编号的吊牌卡片，记录品类、颜色、季节、价格和穿着次数，穿得越多等级越高。想买新衣服时先放进冷静期，页面会提示你已经有几件同类。还有颜色图鉴、成就和每次穿着成本统计，类似衣柜图鉴、穿搭记录或防剁手清单，可以导出和导入 JSON 备份，也能一键初始化成空衣柜。整体是 ins 风的极简时尚杂志风格：米白底色、黑色细线、衬线数字和 4:5 的商品照式卡片。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
@@ -51,6 +51,7 @@ h1,h2,h3{margin:0;line-height:1.2;font-family:"Noto Serif SC","Songti SC","STSon
 .fg b small{font-size:.5em;color:var(--mut)}
 .fg span{font-size:13px;color:var(--mut);letter-spacing:.08em}
 .fg.warn b{color:var(--pink)}
+.demo .lnk{color:var(--ink);min-height:32px;padding:0 2px;font-size:13px}
 .demo{max-width:1240px;margin:14px auto 0;padding:0 0 12px;font-size:13px;color:var(--mut);width:calc(100% - 2*max(5vw,16px));border-bottom:1px dashed var(--line)}
 @media(max-width:760px){
  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--ink);padding:0 8px env(safe-area-inset-bottom);justify-content:space-around;gap:0}
@@ -69,7 +70,7 @@ h1,h2,h3{margin:0;line-height:1.2;font-family:"Noto Serif SC","Songti SC","STSon
  </div>
  <div class="figs" id="figs"></div>
 </header>
-<p id="demo" class="demo" hidden>这是一个示例衣柜，可以随便点点看。收进你的第一件衣服后，示例会自动消失。</p>
+<p id="demo" class="demo" hidden>这是一个示例衣柜，可以随便点点看。收进你的第一件衣服后，示例会自动消失。 <button type="button" class="lnk" id="fresh">清空示例，从零开始</button></p>
 
 <style>
 main{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 56px}
@@ -168,6 +169,7 @@ main{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 56px}
 .ghost:hover{background:var(--ink);color:var(--bg)}
 .danger{color:var(--pink);border-color:var(--pink)}
 .danger:hover{background:var(--pink);color:var(--bg)}
+.pri.dz{background:var(--pink);border-color:var(--pink);color:var(--bg)}
 .sub{font-size:20px;margin:44px 0 6px}
 .hrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto 44px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .hrow .hs{width:40px;height:50px;background:var(--soft);padding:5px 4px}.hrow svg{width:100%;height:100%}
@@ -240,6 +242,7 @@ main{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 56px}
   <label for="s-cool">默认冷静期<select id="s-cool"><option value="3">3 天</option><option value="7">7 天</option><option value="14">14 天</option><option value="30">30 天</option></select></label>
   <button class="ghost" id="exp" type="button">导出备份</button>
   <label class="ghost btnf" for="imp">导入备份</label><input id="imp" type="file" accept="application/json,.json" hidden>
+  <button class="ghost danger" id="init" type="button">一键初始化</button>
  </div>
 </section>
 </main>
@@ -343,7 +346,7 @@ const S={docs:new Map(),col:null,mode:'wait',pend:[]};
 const D=demo();
 const F={cat:'all'};
 const real=()=>[...S.docs.values()].filter(o=>o.kind==='item'||o.kind==='wish');
-const isDemo=()=>!real().length;
+const isDemo=()=>!real().length&&!(S.docs.get('cfg')||{}).started;
 const all=()=>isDemo()?[...D.values()]:real();
 const items=()=>all().filter(o=>o.kind==='item');
 const own=()=>items().filter(o=>o.status!=='gone');
@@ -480,7 +483,7 @@ $('#v-wish').addEventListener('click',e=>{const b=e.target.closest('[data-wact]'
  else if(a==='buy'){const it={kind:'item',id:uid('i'),no:nextNo(!!w.demo),name:w.name,cat:w.cat,color:w.color,sea:[],price:+w.price||0,date:today(),wears:0,last:'',status:'own',note:w.reason||'',photo:''};if(w.demo)it.demo=1;put({...w,state:'buy',decided:today()});put(it);toast(`「${w.name}」收进衣柜，编号 No.${String(it.no).padStart(3,'0')}`,()=>{put(prev);del(it)})}});
 $('#v-wish').addEventListener('change',e=>{const c=e.target.closest('[data-q]');if(!c)return;const w=find(c.closest('[data-id]').dataset.id);if(!w)return;const q=[0,1,2].map(k=>!!(Array.isArray(w.q)&&w.q[k]));q[+c.dataset.q]=c.checked;put({...w,q})});
 $('#v-dex').addEventListener('click',e=>{const li=e.target.closest('li[data-id]');if(li){const i=find(li.dataset.id);i&&openItem(i)}});
-const saveCfg=()=>{const l=Math.max(0,Math.min(99,Math.round(+$('#s-limit').value||0)));put({kind:'cfg',id:'cfg',limit:l,cool:+$('#s-cool').value||7})};
+const saveCfg=()=>{const l=Math.max(0,Math.min(99,Math.round(+$('#s-limit').value||0)));put({...(S.docs.get('cfg')||{}),kind:'cfg',id:'cfg',limit:l,cool:+$('#s-cool').value||7})};
 $('#s-limit').addEventListener('change',saveCfg);$('#s-cool').addEventListener('change',saveCfg);
 /* backup: a JSON file outside Claude, the clipboard inside it (artifact pages cannot start downloads) */
 const inClaude=()=>!!(window.claude&&window.claude.use);
@@ -490,13 +493,23 @@ $('#exp').addEventListener('click',async()=>{const c=S.docs.get('cfg'),docs=real
  try{await navigator.clipboard.writeText(JSON.stringify({...data,docs:docs.map(({photo,...o})=>o)}));toast(`已复制 ${docs.length} 条数据（不含照片）`)}catch(_){toast('浏览器不让复制，换个浏览器试试')}});
 const isDay=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v);
 const clean=o=>{if(!o||typeof o!=='object')return null;const id=String(o.id||'').slice(0,40);if(!/^[\w-]+$/.test(id))return null;
- if(o.kind==='cfg')return{kind:'cfg',id:'cfg',limit:Math.max(0,Math.min(99,Math.round(+o.limit||0))),cool:[3,7,14,30].includes(+o.cool)?+o.cool:7};
+ if(o.kind==='cfg')return{kind:'cfg',id:'cfg',limit:Math.max(0,Math.min(99,Math.round(+o.limit||0))),cool:[3,7,14,30].includes(+o.cool)?+o.cool:7,started:!!o.started};
  const t=(v,n)=>String(v??'').trim().slice(0,n),cat=CN[o.cat]?o.cat:'top',color=CC[o.color]?o.color:'grey';
  if(o.kind==='item')return{kind:'item',id,no:Math.max(0,Math.round(+o.no||0)),name:t(o.name,40)||'未命名',cat,color,sea:(Array.isArray(o.sea)?o.sea:[]).filter(x=>SEAS.includes(x)),price:Math.max(0,+o.price||0),date:isDay(o.date)?o.date:today(),wears:Math.max(0,Math.round(+o.wears||0)),last:isDay(o.last)?o.last:'',status:o.status==='gone'?'gone':'own',note:t(o.note,200),photo:okPhoto(o.photo)?o.photo:''};
  if(o.kind==='wish')return{kind:'wish',id,name:t(o.name,40)||'未命名',cat,color,price:Math.max(0,+o.price||0),reason:t(o.reason,60),days:[3,7,14,30].includes(+o.days)?+o.days:7,added:Math.min(Date.now(),Math.max(0,+o.added||Date.now())),state:['wait','skip','buy'].includes(o.state)?o.state:'wait',q:[0,1,2].map(k=>!!(Array.isArray(o.q)&&o.q[k])),decided:isDay(o.decided)?o.decided:''};
  return null};
 $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const j=JSON.parse(await f.text()),arr=Array.isArray(j)?j:j&&Array.isArray(j.docs)?j.docs:null;if(!arr)throw 0;const L=arr.map(clean).filter(Boolean);if(!L.length)throw 0;L.forEach(o=>put(o));toast(`已导入 ${L.length} 条数据`)}catch(_){toast('这个文件读不出来，请选择导出的备份 JSON')}});
+/* one-click reset: empty closet, default settings, no sample data; undo for a few seconds */
+const wipe=()=>{const old=[...S.docs.values()],hadCfg=S.docs.has('cfg');old.forEach(o=>{if(o.id!=='cfg')del(o)});put({kind:'cfg',id:'cfg',limit:3,cool:7,started:true});
+ F.cat='all';$('#q').value='';$('#sea').value='';$('#gone').checked=false;if(location.hash!=='#closet')location.hash='closet';else render();scrollTo(0,0);
+ toast('已初始化，从第一件衣服开始吧',()=>{const c=S.docs.get('cfg');old.forEach(o=>put(o));if(!hadCfg&&c)del(c)})};
+const openInit=()=>{const n=real().filter(o=>o.kind==='item').length,m=real().filter(o=>o.kind==='wish').length,has=n+m>0;
+ sheet(`<h2>一键初始化</h2><p>${has?`会删除你记录的 <b>${n}</b> 件衣服和 <b>${m}</b> 条冷静期记录，设置恢复默认，然后从一个空衣柜开始。`:'会清掉示例数据，设置恢复默认，从一个空衣柜开始。'}</p>${has?'<p class="warn">删除后只能在几秒内撤销，建议先导出一份备份。</p>':''}<div class="acts">${has?'<button type="button" class="ghost" id="i-bak">先导出备份</button>':''}<span></span><button type="button" class="ghost" data-close>取消</button><button type="button" class="pri dz" id="i-go">确认初始化</button></div>`);
+ if(has)$('#i-bak').onclick=()=>$('#exp').click();
+ $('#i-go').onclick=()=>{close();wipe()}};
+$('#fresh').addEventListener('click',wipe);
+$('#init').addEventListener('click',openInit);
 $('#fab').addEventListener('click',()=>view()==='wish'?openWish():openItem());
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 setInterval(()=>{if(view()==='wish'&&ov.hidden)wishV()},60000);
