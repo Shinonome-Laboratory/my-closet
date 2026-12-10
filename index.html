@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>我的衣柜</title>
+<meta name="claude:search" content="一个管理自己已有衣服的衣柜收藏 App，每件衣服是一张带编号的吊牌卡片，记录品类、颜色、季节、价格和穿着次数，穿得越多等级越高。想买新衣服时先放进冷静期，页面会提示你已经有几件同类。还有颜色图鉴、成就和每次穿着成本统计，类似衣柜图鉴、穿搭记录或防剁手清单，可以导出和导入 JSON 备份。整体是草莓牛奶粉和薰衣草紫的少女风，带波点花边和蝴蝶结。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, sweet and playful: a girl's dressing-up diary
+   IDEA a strawberry-milk closet: ribbon rail, swing-tag cards, a bow on the label
+   PICTURE pink ribbon rail of lavender hangers over a grid of rounded tag cards
+   COLOUR strawberry-milk ground, rose primary, lavender support, lemon and mint for levels
+   TYPE ZCOOL KuaiLe titles + Fredoka numbers + Noto Sans SC text
+   LAYOUT laptop: scalloped polka-dot band with bubble figures, rail, cards; phone: band, scrolling rail, 2-col cards, floating pill tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#fff6f9,#1d1320);--ink:light-dark(#4b2a3f,#fbeaf2);--mut:light-dark(#98708a,#caa8bb);--line:light-dark(#f6d6e3,#3f2a3b);--card:light-dark(#fff,#2a1b2a);--blue:light-dark(#d94c86,#ff8ab4);--on:light-dark(#fff,#2b0f1e);--pink:light-dark(#d6336c,#ff8fb3);--soft:light-dark(#ffe8f0,#3b1d2e);--lav:light-dark(#efe8ff,#2f2648);--lavd:light-dark(#7457cc,#c9b8ff);--band:light-dark(#ffd2e2,#3a2037);--dot:light-dark(rgba(255,255,255,.65),rgba(255,255,255,.07));--sh:0 6px 20px light-dark(rgba(217,76,134,.12),rgba(0,0,0,.35));--mint:#c3f0df;--butter:#fff0a6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Fredoka","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+body.lock{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lavd);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15;letter-spacing:0;font-family:"ZCOOL KuaiLe","Fredoka","Noto Sans SC",sans-serif;font-weight:400;text-wrap:balance}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".24"/></linearGradient></defs></svg>
+
+<style>
+.hd{position:relative;background:var(--band) radial-gradient(circle,var(--dot) 2.5px,transparent 3px) 0 0/22px 22px;color:var(--ink);padding:max(20px,env(safe-area-inset-top)) max(5vw,16px) 44px}
+.hd::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:14px;background:radial-gradient(circle at 12px 16px,var(--bg) 11px,transparent 11.5px) 0 0/24px 14px repeat-x}
+.hin{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px}
+.bow{width:58px;height:40px;flex:none;animation:sway 3.5s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes sway{50%{transform:rotate(-8deg)}}
+.brand h1{font-size:clamp(34px,5vw,48px)}
+.brand p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.tabs{display:flex;gap:4px;background:var(--card);padding:5px;border-radius:999px;box-shadow:var(--sh)}
+.tabs a{color:var(--ink);text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:600;min-height:44px;display:flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--blue);color:var(--on)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:1240px;margin:20px auto 0}
+.fg{background:var(--card);border-radius:22px;padding:12px 16px;box-shadow:var(--sh)}
+.fg b{display:block;font:600 clamp(24px,3.4vw,34px)/1.1 "Fredoka",sans-serif;white-space:nowrap;color:var(--blue)}
+.fg b small{font-size:.55em;color:var(--mut)}
+.fg span{font-size:13px;color:var(--mut)}
+.fg.warn{background:var(--soft)}.fg.warn b{color:var(--pink)}
+.demo{max-width:1240px;margin:14px auto 0;padding:10px 16px;background:var(--lav);color:var(--lavd);border-radius:16px;font-size:14px;width:calc(100% - 2*max(5vw,16px))}
+@media(max-width:760px){
+ .tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;justify-content:space-around;box-shadow:0 8px 28px light-dark(rgba(217,76,134,.25),rgba(0,0,0,.5))}
+ .tabs a{flex:1;justify-content:center;padding:8px}
+ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ .figs{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+ .fg{padding:8px 8px 7px;border-radius:16px;text-align:center}
+ .fg b{font-size:clamp(17px,5vw,24px)}
+ .fg span{white-space:nowrap}
+ .hd{padding-bottom:34px}
+ .bow{width:46px;height:32px}
+}
+</style>
+<header class="hd">
+ <div class="hin">
+  <div class="brand"><svg class="bow" viewBox="0 0 60 40" aria-hidden="true"><path d="M30 20C18 3 3 6 5 20C3 34 18 37 30 20Z" fill="#ff9cc0"/><path d="M30 20C42 3 57 6 55 20C57 34 42 37 30 20Z" fill="#ff9cc0"/><path d="M30 20C20 9 10 11 11 20C10 29 20 31 30 20Z" fill="#ffb8d1"/><path d="M30 20C40 9 50 11 49 20C50 29 40 31 30 20Z" fill="#ffb8d1"/><path d="M27 23L19 39L25 36L29 24ZM33 23L41 39L35 36L31 24Z" fill="#e56a9b"/><circle cx="30" cy="20" r="5.5" fill="#e56a9b"/></svg><div><h1>我的衣柜</h1><p id="sync">连接中…</p></div></div>
+  <nav class="tabs" id="tabs" aria-label="页面"><a href="#closet" data-v="closet">衣柜</a><a href="#wish" data-v="wish">冷静期</a><a href="#dex" data-v="dex">图鉴</a></nav>
+ </div>
+ <div class="figs" id="figs"></div>
+</header>
+<p id="demo" class="demo" hidden>这是一个示例衣柜，可以随便点点看。收进你的第一件衣服后，示例会自动消失。</p>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px}
+.railw{position:relative;margin:18px calc(-1*max(5vw,16px)) 0}
+.railw::before{content:"";position:absolute;left:0;right:0;top:10px;height:8px;border-radius:4px;background:repeating-linear-gradient(-45deg,var(--blue) 0 7px,color-mix(in srgb,var(--blue) 70%,#fff) 7px 14px)}
+.rail{display:flex;gap:2px;overflow-x:auto;padding:0 max(5vw,16px) 8px;position:relative;scrollbar-width:none}
+.hg{flex:none;width:86px;display:grid;justify-items:center;background:none;border:0;padding:0 0 6px;border-radius:16px;color:var(--ink)}
+.hg .hook{width:46px;height:30px;color:var(--lavd)}
+.hg .hs{width:60px;height:60px;margin-top:-4px;transition:transform .3s}
+.hg .hs svg{width:100%;height:100%}
+.hg b{font-size:14px;font-weight:500;margin-top:2px}
+.hg i{font:600 13px "Fredoka",sans-serif;font-style:normal;color:var(--mut);padding:0 9px;border-radius:999px}
+.hg[aria-pressed=true] b{font-weight:700;color:var(--blue)}
+.hg[aria-pressed=true] i{background:var(--blue);color:var(--on)}
+.hg[aria-pressed=true] .hs{transform:rotate(-7deg)}
+.hg:hover .hs{transform:rotate(5deg)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 18px}
+.bar input[type=search],.bar select{min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;font-size:16px}
+.bar input[type=search]{flex:1 1 200px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:18px 14px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}.hg{width:76px}}
+.tag{position:relative;background:var(--card);border-radius:24px;box-shadow:var(--sh);display:flex;flex-direction:column;padding:6px;transition:transform .25s}
+.tag:hover{transform:translateY(-3px) rotate(-.6deg)}
+.tag::before{content:"";position:absolute;top:15px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 2.5px light-dark(#f4b5cd,#7a4a66);z-index:2}
+.tag.gone{opacity:.55}
+.tp{display:block;width:100%;aspect-ratio:1;border:0;padding:30px 18px 8px;background:linear-gradient(160deg,var(--soft),var(--lav));border-radius:20px;position:relative}
+.tp svg{width:100%;height:100%}
+.tp img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
+.no{position:absolute;top:12px;left:16px;font:600 13px "Fredoka",sans-serif;color:var(--mut);z-index:2}
+.lv{position:absolute;top:12px;right:14px;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;z-index:2;background:var(--card);color:var(--mut)}
+.lv.l1{background:var(--lav);color:var(--lavd)}.lv.l2{background:var(--mint);color:#1f6b52}.lv.l3{background:var(--butter);color:#6b5300}.lv.l4{background:var(--blue);color:var(--on)}.lv.l5{background:linear-gradient(90deg,#ffb3cf,#c9b3ff);color:#4b2a3f}
+.tb{padding:8px 8px 6px;display:flex;flex-direction:column;gap:2px;flex:1}
+.nm{font-weight:600;font-size:16px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt{font-size:13px;color:var(--mut)}
+.wr{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:4px}
+.wn{font:600 28px/1 "Fredoka",sans-serif;color:var(--blue)}
+.ls{font-size:13px;color:var(--mut)}
+.ls.idle{color:var(--pink);font-weight:600}
+.wear{min-height:44px;border:0;background:var(--soft);color:var(--blue);border-radius:999px;font-weight:600;font-size:15px;margin-top:auto;transition:background .2s,transform .15s}
+.tb .wear{margin-top:10px}
+.wear:hover{background:var(--blue);color:var(--on)}
+.wear:active{transform:scale(.95)}
+.empty{grid-column:1/-1;padding:40px 16px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:24px;background:var(--card)}
+</style>
+<main>
+<section id="v-closet" class="view">
+ <div class="railw"><div class="rail" id="rail" aria-label="按品类筛选"></div></div>
+ <div class="bar">
+  <input id="q" type="search" placeholder="搜名字、颜色或备注" aria-label="搜索">
+  <select id="sort" aria-label="排序"><option value="recent">最近收的</option><option value="no">按编号</option><option value="most">穿得最多</option><option value="least">穿得最少</option><option value="stale">好久没穿</option><option value="cpw">单次最贵</option></select>
+  <select id="sea" aria-label="季节"><option value="">全部季节</option><option>春</option><option>夏</option><option>秋</option><option>冬</option></select>
+  <label class="chk"><input type="checkbox" id="gone"> 显示已退役</label>
+ </div>
+ <div class="grid" id="grid"></div>
+</section>
+
+<style>
+.whead{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:end;margin:28px 0 20px}
+.whead h2,.dhead h2{font-size:clamp(26px,3.6vw,38px)}
+.whead p{margin:8px 0 0;color:var(--mut);max-width:34em}
+.save{background:var(--lav);border-radius:24px;padding:16px 20px}
+.save .big{display:block;font:600 clamp(32px,5vw,46px)/1 "Fredoka",sans-serif;color:var(--lavd);white-space:nowrap}
+.save span+span{font-size:14px;color:var(--mut)}
+.wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.wc{background:var(--card);box-shadow:var(--sh);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.wtop{display:flex;gap:14px;align-items:flex-start}
+.wpic{flex:none;width:72px;height:72px;background:linear-gradient(160deg,var(--soft),var(--lav));border-radius:18px;padding:8px}
+.wpic svg{width:100%;height:100%}
+.wtop .nm{display:block;white-space:normal}
+.rs{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.ct{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.ct b{font:600 20px "Fredoka",sans-serif;color:var(--blue)}
+.track{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.track i{display:block;height:100%;background:linear-gradient(90deg,#ff9cc0,#b79cff);border-radius:6px;transition:width .6s}
+.have{background:var(--lav);border-radius:16px;padding:12px 14px}
+.have.hot{background:var(--soft)}
+.have p{margin:0;font-size:15px}
+.have b{font-family:"Fredoka",sans-serif;color:var(--blue);font-size:18px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.thumbs span{width:40px;height:40px;background:var(--card);border-radius:12px;padding:4px;overflow:hidden}
+.thumbs svg,.thumbs img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+.qs{display:grid;gap:2px}
+.qs label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px}
+.qs input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.wbtn{display:flex;gap:10px;flex-wrap:wrap}
+.wbtn button{flex:1 1 140px}
+.pri,.ghost{min-height:44px;border-radius:999px;padding:0 18px;font-weight:600;font-size:15px}
+.pri{background:var(--blue);color:var(--on);border:0}
+.pri:disabled{background:var(--soft);color:var(--mut);cursor:not-allowed}
+.ghost{background:var(--card);border:1.5px solid var(--line)}
+.ghost:hover{border-color:var(--blue)}
+.danger{color:var(--pink)}
+.sub{font-size:22px;margin:36px 0 10px}
+.hrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto 44px;gap:12px;align-items:center;padding:8px 10px;margin-bottom:8px;background:var(--card);border-radius:18px;box-shadow:var(--sh)}
+.hrow .hs{width:44px;height:44px;background:var(--soft);border-radius:12px;padding:4px}.hrow svg{width:100%;height:100%}
+.hn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.st.skip{background:var(--mint);color:#1f6b52}.st.buy{background:var(--soft);color:var(--blue)}
+.hp{font-family:"Fredoka",sans-serif;white-space:nowrap}
+.x{width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:22px;border-radius:50%}
+.x:hover{background:var(--soft)}
+@media(max-width:600px){.whead{grid-template-columns:1fr}.wl{grid-template-columns:1fr}}
+</style>
+<section id="v-wish" class="view" hidden>
+ <div class="whead">
+  <div><h2>想买的，先放这里冷静一下</h2><p>到期了还想要，再买也不迟。如果三个问题都能打勾，也可以提前收进衣柜。</p></div>
+  <div class="save" id="save"></div>
+ </div>
+ <div class="wl" id="wl"></div>
+ <h3 class="sub">做过决定的</h3>
+ <div id="wh"></div>
+</section>
+
+<style>
+.dhead{margin:28px 0 18px}
+.dhead p{margin:8px 0 0}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.panel{background:var(--card);box-shadow:var(--sh);border-radius:24px;padding:18px 20px}
+.panel h3{font-size:20px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.panel h3 span{font:500 14px "Fredoka","Noto Sans SC",sans-serif;color:var(--mut)}
+.cdex{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
+.cd{display:grid;justify-items:center;gap:2px;font-size:13px}
+.cd i{width:42px;height:42px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.08);display:grid;place-items:center;font:600 15px "Fredoka",sans-serif;font-style:normal}
+.cd.off i{background:var(--bg)!important;color:var(--mut)!important;box-shadow:inset 0 0 0 2px var(--line);border:0}
+.cd.off{color:var(--mut)}
+.br{display:grid;grid-template-columns:4em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.br .t{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}
+.br .t i{display:block;height:100%;background:linear-gradient(90deg,#ff9cc0,#b79cff);border-radius:7px}
+.br .v{font-family:"Fredoka",sans-serif;white-space:nowrap;color:var(--mut)}
+.br .v b{color:var(--ink)}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.ac{border-radius:18px;padding:12px 14px;background:linear-gradient(135deg,#fff0a6,#ffd2e2);color:#5a3446}
+.ac b{display:block}.ac span{font-size:13px}
+.ac.off{background:var(--bg);color:var(--mut);box-shadow:inset 0 0 0 2px var(--line)}
+.rank{margin:0;padding:0;list-style:none;counter-reset:r}
+.rank li{display:grid;grid-template-columns:28px 44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1.5px dashed var(--line);cursor:pointer;counter-increment:r;min-height:56px}
+.rank li::before{content:counter(r);font:600 18px "Fredoka",sans-serif;color:var(--blue)}
+.rank li:last-child{border:0}
+.rank .hs{width:44px;height:44px;background:var(--soft);border-radius:12px;padding:4px;overflow:hidden}.rank svg,.rank img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.rank .v{font-family:"Fredoka",sans-serif;white-space:nowrap;font-size:14px;color:var(--mut)}
+.set{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end}
+.set h3{width:100%;margin:0}
+.set label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.set input,.set select{min-height:44px;border:1.5px solid var(--line);border-radius:999px;padding:0 16px;background:var(--bg);font-size:16px;width:9em}
+@media(max-width:700px){.dgrid{grid-template-columns:1fr}}
+</style>
+<section id="v-dex" class="view" hidden>
+ <div class="dhead"><h2 id="dh"></h2><p id="dp" class="mut"></p></div>
+ <div class="dgrid">
+  <div class="panel"><h3>颜色图鉴 <span id="cn"></span></h3><div class="cdex" id="cdex"></div></div>
+  <div class="panel"><h3>品类分布 <span>件数 · 花费</span></h3><div id="bars"></div></div>
+ </div>
+ <div class="panel" style="margin-bottom:16px"><h3>成就 <span id="an"></span></h3><div class="ach" id="ach"></div></div>
+ <div class="dgrid">
+  <div class="panel"><h3>最值回票价 <span>单次成本最低</span></h3><ol class="rank" id="best"></ol></div>
+  <div class="panel"><h3>被冷落的 <span>该穿穿它们了</span></h3><ol class="rank" id="idle"></ol></div>
+ </div>
+ <div class="panel set">
+  <h3>设置</h3>
+  <label for="s-limit">每月最多新收（件）<input id="s-limit" type="number" min="0" max="99" inputmode="numeric"></label>
+  <label for="s-cool">默认冷静期<select id="s-cool"><option value="3">3 天</option><option value="7">7 天</option><option value="14">14 天</option><option value="30">30 天</option></select></label>
+  <button class="ghost" id="exp" type="button">导出备份</button>
+  <label class="ghost btnf" for="imp">导入备份</label><input id="imp" type="file" accept="application/json,.json" hidden>
+ </div>
+</section>
+</main>
+
+<style>
+.fab{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:24px;z-index:15;min-height:54px;padding:0 24px;border:0;border-radius:999px;background:linear-gradient(135deg,#d94c86,#9466e0);color:#fff;font-weight:600;font-size:17px;box-shadow:0 8px 22px rgba(217,76,134,.35);transition:transform .15s}
+.fab:hover{transform:translateY(-2px)}
+.fab:active{transform:scale(.95)}
+@media(max-width:760px){.fab{bottom:calc(86px + env(safe-area-inset-bottom))}}
+.ov{position:fixed;inset:0;z-index:40;background:rgba(60,20,45,.45);display:grid;place-items:center;padding:16px}
+.sh{background:var(--bg);width:min(580px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:28px;padding:22px}
+.sh h2{font-size:28px;margin-bottom:12px;color:var(--blue)}
+@media(max-width:600px){.ov{place-items:end stretch;padding:0}.sh{width:100%;border-radius:28px 28px 0 0;max-height:92dvh;padding-bottom:calc(22px + env(safe-area-inset-bottom))}}
+.fm{display:grid;gap:6px}
+.fl{font-size:14px;font-weight:600;margin-top:10px}
+.fm input:not([type=checkbox]),.fm textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:16px;padding:8px 14px;background:var(--card);font-size:16px}
+.fm textarea{resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:15px}
+.chips button[aria-pressed=true]{background:var(--blue);color:var(--on);border-color:var(--blue)}
+.sw{display:flex;flex-wrap:wrap;gap:4px}
+.sw button{width:44px;height:44px;border:0;background:none;padding:5px;border-radius:50%}
+.sw i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.15)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--blue)}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px}
+@media(max-width:480px){.row3{grid-template-columns:1fr 1fr}.row3>:last-child{grid-column:1/-1}.row2{grid-template-columns:1fr}}
+.ph{display:flex;gap:14px;align-items:center}
+.pv{flex:none;width:110px;height:110px;background:linear-gradient(160deg,var(--soft),var(--lav));border-radius:20px;padding:10px;overflow:hidden}
+.pv svg,.pv img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
+.ph p{font-size:13px;margin:6px 0 0}
+.btnf{display:inline-flex;align-items:center;cursor:pointer}
+.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;min-height:44px;padding:0 8px}
+.warn{margin:8px 0 0;padding:10px 14px;border-radius:16px;background:var(--soft);color:var(--pink);font-size:14px}
+.warn:empty{display:none}
+.acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.acts span{flex:1}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:50;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 20px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 32px);font-size:15px;box-shadow:0 8px 24px rgba(60,20,45,.3)}
+.toast button{background:none;border:0;color:light-dark(#fff0a6,#d6336c);font-weight:700;min-height:40px;padding:0 12px}
+@media(max-width:760px){.toast{bottom:calc(152px + env(safe-area-inset-bottom))}}
+</style>
+<button class="fab" id="fab" type="button">+ 收一件</button>
+<div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const CATS=[['top','上衣'],['outer','外套'],['pants','裤子'],['skirt','半裙'],['dress','连衣裙'],['shoes','鞋'],['bag','包'],['acc','配饰']];
+const CN=Object.fromEntries(CATS);
+const COLS=[['black','黑','#1f1f24'],['white','白','#f5f3ee'],['grey','灰','#9b9ba3'],['beige','米','#e6d5b5'],['brown','棕','#8b5a3c'],['red','红','#e0303f'],['pink','粉','#f7a6bd'],['orange','橙','#f58a2c'],['yellow','黄','#f5d23c'],['green','绿','#3e9a63'],['blue','蓝','#3b74e0'],['navy','藏青','#1f2c56'],['denim','牛仔','#5577a3'],['purple','紫','#8d62cc']];
+const CH=Object.fromEntries(COLS.map(c=>[c[0],c[2]])),CC=Object.fromEntries(COLS.map(c=>[c[0],c[1]]));
+CH.lav='#cdb8ff';CH.rose='#ff8fb8';
+const SEAS=['春','夏','秋','冬'];
+const P={top:'M30 18L42 13Q50 22 58 13L70 18L89 35L79 46L70 39L70 88L30 88L30 39L21 46L11 35Z',outer:'M31 12L43 9Q50 20 57 9L69 12L85 30L84 92L73 92L71 42L71 94L29 94L29 42L27 92L16 92L15 30Z',pants:'M29 9L71 9L76 93L56 93L50 34L44 93L24 93Z',skirt:'M35 14L65 14L82 86Q50 95 18 86Z',dress:'M39 7L45 7Q50 14 55 7L61 7L63 31L56 41L81 90Q50 97 19 90L44 41L37 31Z',shoes:'M12 62L12 42Q22 39 31 45Q45 57 64 59Q86 61 90 72L90 79L12 79Z',bag:'M19 40L81 40L86 89L14 89Z',acc:'M12 70Q50 56 88 70Q50 82 12 70ZM30 66Q30 32 50 32Q70 32 70 66Z',all:'M30 22L50 10L70 22L70 90L30 90Z'};
+const LV=[[0,'新收'],[1,'Lv1'],[5,'Lv2'],[15,'Lv3'],[30,'Lv4'],[60,'本命']];
+const LVN=['新收','试穿期','常客','老朋友','心头好','本命'];
+const QS=['衣柜里没有能替代它的','能和已有的至少 3 件搭配','不打折我也愿意买'];
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const pd=s=>{const a=String(s||'').split('-').map(Number);return a[0]?new Date(a[0],a[1]-1,a[2]):null};
+const ago=s=>{const d=pd(s);return d?Math.round((pd(today())-d)/864e5):null};
+const add=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=n=>'¥'+(Math.round((+n||0)*10)/10).toLocaleString('zh-CN');
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const lv=w=>{let r=0;LV.forEach((x,i)=>{if((+w||0)>=x[0])r=i});return r};
+const sil=(c,k)=>{const h=CH[k]||'#9b9ba3',d=P[c]||P.top;return `<svg viewBox="0 0 100 100" aria-hidden="true">${c==='bag'?`<path d="M35 42Q35 18 50 18Q65 18 65 42" fill="none" stroke="${h}" stroke-width="5" stroke-linecap="round"/>`:''}<path d="${d}" fill="${h}" stroke="rgba(0,0,0,.2)" stroke-width="1.2" stroke-linejoin="round"/><path d="${d}" fill="url(#shade)"/>${c==='outer'?'<path d="M50 20V94" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>':''}${c==='all'?'<circle cx="50" cy="24" r="4" fill="var(--bg)"/>':''}</svg>`};
+const okPhoto=p=>typeof p==='string'&&p.length<900000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p);
+const pic=i=>okPhoto(i.photo)?`<img src="${i.photo}" alt="">`:sil(i.cat,i.color);
+
+/* sample closet, shown only while nothing real is saved */
+const demo=()=>{const m=new Map();let n=0;
+ const I=(name,cat,color,sea,price,bought,wears,last,note='')=>{n++;const o={kind:'item',id:'d'+n,no:n,name,cat,color,sea,price,date:add(-bought),wears,last:last==null?'':add(-last),status:'own',note,demo:1};m.set(o.id,o)};
+ I('白色基础T恤','top','white',['夏'],79,420,46,2,'洗了很多次还是很挺');
+ I('蓝白条纹衬衫','top','blue',['春','秋'],259,300,18,9);
+ I('黑色高领毛衣','top','black',['秋','冬'],399,380,31,1);
+ I('米色风衣','outer','beige',['春','秋'],899,520,22,20);
+ I('灰色羊毛大衣','outer','grey',['冬'],1580,400,9,3);
+ I('直筒牛仔裤','pants','denim',['春','夏','秋','冬'],329,600,64,1,'本命裤');
+ I('黑色西装裤','pants','black',['春','秋'],299,250,12,15);
+ I('藏青百褶裙','skirt','navy',['春','秋'],239,330,2,200);
+ I('粉色碎花连衣裙','dress','pink',['夏'],459,150,0,null,'打折买的');
+ I('白色运动鞋','shoes','white',['春','夏','秋','冬'],599,700,88,0);
+ I('棕色托特包','bag','brown',['春','夏','秋','冬'],680,450,40,4);
+ I('红色贝雷帽','acc','red',['秋','冬'],199,5,1,2);
+ const W=(id,name,cat,color,price,dAgo,days,state,reason)=>m.set(id,{kind:'wish',id,name,cat,color,price,added:Date.now()-dAgo*864e5,days,state,q:[false,false,false],reason,decided:state==='wait'?'':add(-dAgo+days),demo:1});
+ W('dw1','又一件黑色高领毛衣','top','black',459,2,7,'wait','这件领子更高一点');
+ W('dw2','燕麦色羊绒开衫','outer','beige',1290,8,7,'wait','通勤想要一件软软的外套');
+ W('dw3','亮片小方包','bag','purple',368,20,7,'skip','直播间看到的');
+ W('dw4','黑色马丁靴','shoes','black',799,40,14,'buy','冬天没有靴子');
+ return m};
+
+const K='closet.v1';
+const S={docs:new Map(),col:null,mode:'wait',pend:[]};
+const D=demo();
+const F={cat:'all'};
+const real=()=>[...S.docs.values()].filter(o=>o.kind==='item'||o.kind==='wish');
+const isDemo=()=>!real().length;
+const all=()=>isDemo()?[...D.values()]:real();
+const items=()=>all().filter(o=>o.kind==='item');
+const own=()=>items().filter(o=>o.status!=='gone');
+const wishes=()=>all().filter(o=>o.kind==='wish');
+const cfg=()=>{const c=S.docs.get('cfg')||{};return{limit:Number.isFinite(+c.limit)&&c.limit!==''&&c.limit!=null?+c.limit:3,cool:+c.cool||7}};
+const nextNo=dm=>1+Math.max(0,...(dm?[...D.values()]:real()).filter(o=>o.kind==='item').map(o=>+o.no||0));
+const find=id=>all().find(o=>o.id===id);
+const monthCount=()=>{const m=today().slice(0,7);return items().filter(i=>String(i.date||'').startsWith(m)).length};
+
+const saveLocal=()=>{try{localStorage.setItem(K,JSON.stringify([...S.docs.values()]))}catch(e){toast('本地存储空间不够了，可能是照片太多')}};
+const loadLocal=()=>{try{(JSON.parse(localStorage.getItem(K)||'[]')||[]).forEach(o=>{if(o&&o.id)S.docs.set(String(o.id),o)})}catch(e){}};
+const put=o=>{if(o.demo){D.set(o.id,o);render();return}S.docs.set(o.id,o);
+ if(S.col)S.col.doc(o.id).set(o).catch(()=>toast('保存失败，请检查网络'));else if(S.mode==='wait')S.pend.push(['set',o]);else saveLocal();render()};
+const del=o=>{if(o.demo){D.delete(o.id);render();return}S.docs.delete(o.id);
+ if(S.col)S.col.doc(o.id).delete().catch(()=>toast('删除失败，请检查网络'));else if(S.mode==='wait')S.pend.push(['del',o]);else saveLocal();render()};
+
+let tt;
+const toast=(m,undo)=>{const t=$('#toast');t.innerHTML='<span></span>'+(undo?'<button type="button">撤销</button>':'');t.firstChild.textContent=m;if(undo)t.querySelector('button').onclick=()=>{undo();t.hidden=true};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},4500)};
+
+const VIEWS=['closet','wish','dex'];
+const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'closet'};
+
+const head=()=>{const o=own(),c=cfg(),mn=monthCount(),sv=wishes().filter(w=>w.state==='skip').reduce((a,w)=>a+(+w.price||0),0),tw=o.reduce((a,i)=>a+(+i.wears||0),0);
+ $('#figs').innerHTML=[[o.length,'件收藏',''],[`${mn}<small>/${c.limit}</small>`,'本月新收',mn>c.limit?'warn':''],[tw,'次穿着',''],[yen(sv),'冷静省下','']].map(f=>`<div class="fg ${f[2]}"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+ $('#sync').textContent=S.mode==='db'?'已保存到云端，手机和电脑同步':S.mode==='local'?'数据保存在这个浏览器里，记得定期导出备份':'连接中…';
+ $('#demo').hidden=!isDemo()};
+
+const card=i=>{const w=+i.wears||0,l=lv(w),d=i.last?ago(i.last):null,bd=ago(i.date)||0,idle=i.status!=='gone'&&((w===0&&bd>30)||(d!=null&&d>90));
+ const lt=idle?(d!=null?`${d} 天没穿了`:`收了 ${bd} 天还没穿`):d==null?'还没穿过':d<=0?'今天穿过':d===1?'昨天穿过':`${d} 天前穿过`;
+ return `<article class="tag${i.status==='gone'?' gone':''}" data-id="${esc(i.id)}"><span class="no">No.${String(+i.no||0).padStart(3,'0')}</span><span class="lv l${l}" title="${LVN[l]}">${LV[l][1]}</span><button class="tp" type="button" data-act="edit" aria-label="编辑 ${esc(i.name)}">${pic(i)}</button><div class="tb"><b class="nm">${esc(i.name)}</b><span class="mt">${CN[i.cat]||''} · ${CC[i.color]||''}${+i.price?' · '+yen(i.price):''}</span><div class="wr"><span class="wn">${w}</span><span>次${+i.price&&w?' · 每次 '+yen(i.price/w):''}</span></div><span class="ls${idle?' idle':''}">${i.status==='gone'?'已退役':lt}</span>${i.status==='gone'?'':'<button class="wear" type="button" data-act="wear">今天穿了 ♡ +1</button>'}</div></article>`};
+
+const closet=()=>{const sg=$('#gone').checked,base=items().filter(i=>sg||i.status!=='gone');
+ $('#rail').innerHTML=[['all','全部']].concat(CATS).map(([k,n])=>`<button class="hg" type="button" data-cat="${k}" aria-pressed="${F.cat===k}"><svg class="hook" viewBox="0 0 46 30" aria-hidden="true"><path d="M23 14Q23 4 29 4Q34 4 33 9M23 14L4 28H42Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="hs">${sil(k,F.cat===k?'rose':'lav')}</span><b>${n}</b><i>${k==='all'?base.length:base.filter(i=>i.cat===k).length}</i></button>`).join('');
+ const q=$('#q').value.trim().toLowerCase(),se=$('#sea').value,so=$('#sort').value;
+ const since=i=>i.last?ago(i.last):1e5+(ago(i.date)||0);
+ const L=base.filter(i=>(F.cat==='all'||i.cat===F.cat)&&(!se||(i.sea||[]).includes(se))&&(!q||[i.name,i.note,CC[i.color],CN[i.cat]].join(' ').toLowerCase().includes(q)));
+ const cmp={recent:(a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(+b.no||0)-(+a.no||0),no:(a,b)=>(+a.no||0)-(+b.no||0),most:(a,b)=>(+b.wears||0)-(+a.wears||0),least:(a,b)=>(+a.wears||0)-(+b.wears||0),stale:(a,b)=>since(b)-since(a),cpw:(a,b)=>(+b.price||0)/Math.max(1,+b.wears||0)-(+a.price||0)/Math.max(1,+a.wears||0)}[so];
+ L.sort(cmp);
+ $('#grid').innerHTML=L.length?L.map(card).join(''):`<div class="empty">${base.length?'没有符合条件的衣服。':'衣柜还是空的，点右下角“收一件”开始建档。'}</div>`};
+
+const wcard=w=>{const days=+w.days||7,el=(Date.now()-(+w.added||Date.now()))/864e5,left=Math.max(0,Math.ceil(days-el)),pct=Math.min(100,Math.max(0,el/days*100)),same=own().filter(i=>i.cat===w.cat),sc=same.filter(i=>i.color===w.color),q=Array.isArray(w.q)?w.q:[],ok=left===0||QS.every((_,k)=>q[k]),avg=same.length?same.reduce((a,i)=>a+(+i.wears||0),0)/same.length:0,cn=CN[w.cat]||'这类衣服';
+ return `<article class="wc" data-id="${esc(w.id)}"><div class="wtop"><span class="wpic">${sil(w.cat,w.color)}</span><div><b class="nm">${esc(w.name)}</b><span class="mt">${cn} · ${CC[w.color]||''} · ${yen(w.price)}</span>${w.reason?`<p class="rs">“${esc(w.reason)}”</p>`:''}</div></div>
+ <div><div class="ct"><span>${left?`还要冷静 <b>${left}</b> 天`:'冷静期结束了，再想想'}</span><span class="mut">共 ${days} 天</span></div><div class="track"><i style="width:${pct.toFixed(1)}%"></i></div></div>
+ <div class="have${sc.length?' hot':''}"><p>${same.length?`你已经有 <b>${same.length}</b> 件${cn}${sc.length?`，其中 <b>${sc.length}</b> 件是${CC[w.color]}色的`:''}，平均每件只穿了 ${avg.toFixed(1)} 次。`:`你还没有${cn}，这件也许真的需要。`}</p>${same.length?`<div class="thumbs">${same.slice(0,8).map(i=>`<span title="${esc(i.name)}">${pic(i)}</span>`).join('')}</div>`:''}</div>
+ <div class="qs">${QS.map((t,k)=>`<label><input type="checkbox" data-q="${k}"${q[k]?' checked':''}> ${t}</label>`).join('')}</div>
+ <div class="wbtn"><button class="ghost" type="button" data-wact="skip">不买了，省下 ${yen(w.price)}</button><button class="pri" type="button" data-wact="buy"${ok?'':' disabled'}>${ok?'买了，收进衣柜':'冷静中，或勾完三项'}</button></div></article>`};
+
+const wishV=()=>{const W=wishes(),act=W.filter(w=>w.state==='wait').sort((a,b)=>(+a.added||0)-(+b.added||0)),done=W.filter(w=>w.state!=='wait').sort((a,b)=>String(b.decided||'').localeCompare(String(a.decided||''))),sv=done.filter(w=>w.state==='skip');
+ $('#save').innerHTML=`<span class="big">${yen(sv.reduce((a,w)=>a+(+w.price||0),0))}</span><span>冷静期帮你省下的钱 · 放弃 ${sv.length} 件，买了 ${done.length-sv.length} 件</span>`;
+ $('#wl').innerHTML=act.length?act.map(wcard).join(''):'<div class="empty">现在没有想买的东西，衣柜已经很好了。</div>';
+ $('#wh').innerHTML=done.length?done.map(w=>`<div class="hrow" data-id="${esc(w.id)}"><span class="hs">${sil(w.cat,w.color)}</span><span class="hn">${esc(w.name)}</span><span class="st ${w.state==='skip'?'skip':'buy'}">${w.state==='skip'?'放弃了':'买了'}</span><span class="hp">${yen(w.price)}</span><button class="x" type="button" data-wact="rm" aria-label="删除这条记录">×</button></div>`).join(''):'<p class="mut">还没有记录。</p>'};
+
+const dex=()=>{const o=own(),c=cfg(),tops=o.filter(i=>i.cat==='top').length,bots=o.filter(i=>i.cat==='pants'||i.cat==='skirt').length,dr=o.filter(i=>i.cat==='dress').length,combo=tops*bots+dr;
+ const spend=o.reduce((a,i)=>a+(+i.price||0),0),tw=o.reduce((a,i)=>a+(+i.wears||0),0),yr=items().filter(i=>String(i.date||'').startsWith(String(new Date().getFullYear()))).length;
+ $('#dh').textContent=`收藏了 ${o.length} 件，能搭出 ${combo} 套不重样`;
+ $('#dp').textContent=`总花费 ${yen(spend)} · 平均每次穿着 ${tw?yen(spend/tw):'—'} · 今年新收 ${yr} 件（上衣 × 下装 + 连衣裙算搭配）`;
+ const cc=k=>o.filter(i=>i.color===k).length,got=COLS.filter(x=>cc(x[0])).length;
+ $('#cn').textContent=`${got} / ${COLS.length}`;
+ $('#cdex').innerHTML=COLS.map(([k,n,h])=>{const v=cc(k);return `<div class="cd${v?'':' off'}"><i style="background:${h};color:${['black','navy','brown','purple','denim','green','red','blue'].includes(k)?'#fff':'#222'}">${v?v:'?'}</i>${n}</div>`}).join('');
+ const mx=Math.max(1,...CATS.map(([k])=>o.filter(i=>i.cat===k).length));
+ $('#bars').innerHTML=CATS.map(([k,n])=>{const L=o.filter(i=>i.cat===k),s=L.reduce((a,i)=>a+(+i.price||0),0);return `<div class="br"><span>${n}</span><span class="t"><i style="width:${(L.length/mx*100).toFixed(1)}%"></i></span><span class="v"><b>${L.length}</b> 件 · ${yen(s)}</span></div>`}).join('');
+ const sk=wishes().filter(w=>w.state==='skip').length,mn=monthCount();
+ const A=[['首件入册','收进第 1 件衣服',o.length>=1],['小有规模','收藏满 30 件',o.length>=30],['四季齐全','春夏秋冬都有衣服',SEAS.every(s=>o.some(i=>(i.sea||[]).includes(s)))],['颜色收集家','集齐 10 种颜色',got>=10],['本命单品','有一件穿满 60 次',o.some(i=>(+i.wears||0)>=60)],['物尽其用','有一件单次成本低于 ¥5',o.some(i=>+i.price>0&&+i.wears>0&&i.price/i.wears<5)],['冷静高手','在冷静期放弃 5 件',sk>=5],['全员出场','每件都至少穿过 1 次',o.length>0&&o.every(i=>(+i.wears||0)>0)],['自律月','本月新收没超过上限',mn<=c.limit]];
+ $('#an').textContent=`${A.filter(a=>a[2]).length} / ${A.length}`;
+ $('#ach').innerHTML=A.map(a=>`<div class="ac${a[2]?'':' off'}"><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
+ const row=(i,v)=>`<li data-id="${esc(i.id)}"><span class="hs">${pic(i)}</span><span class="hn">${esc(i.name)}</span><span class="v">${v}</span></li>`;
+ const best=o.filter(i=>+i.price>0&&+i.wears>0).sort((a,b)=>a.price/a.wears-b.price/b.wears).slice(0,5);
+ $('#best').innerHTML=best.length?best.map(i=>row(i,'每次 '+yen(i.price/i.wears))).join(''):'<p class="mut">记几次穿着就有排名了。</p>';
+ const idl=o.map(i=>({i,d:i.last?ago(i.last):ago(i.date)||0,n:!i.last})).filter(x=>x.d>30).sort((a,b)=>b.d-a.d).slice(0,5);
+ $('#idle').innerHTML=idl.length?idl.map(x=>row(x.i,x.n?`收了 ${x.d} 天没穿`:`${x.d} 天没穿`)).join(''):'<p class="mut">没有被冷落的衣服，真棒。</p>';
+ if(document.activeElement!==$('#s-limit'))$('#s-limit').value=c.limit;$('#s-cool').value=String(c.cool)};
+
+const render=()=>{const v=view();VIEWS.forEach(x=>{$('#v-'+x).hidden=x!==v});document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));head();
+ if(v==='closet')closet();else if(v==='wish')wishV();else dex();$('#fab').textContent=v==='wish'?'+ 想买一件':'+ 收一件'};
+
+/* dialogs */
+const ov=$('#ov'),sh=$('#sh');
+const sheet=h=>{sh.innerHTML=h;ov.hidden=false;document.body.classList.add('lock');sh.scrollTop=0};
+const close=()=>{ov.hidden=true;sh.innerHTML='';sh.onclick=null;document.body.classList.remove('lock')};
+ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
+const shrink=file=>new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=420,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u});
+const catChips=()=>CATS.map(([k,n])=>`<button type="button" data-v="${k}">${n}</button>`).join('');
+const colSw=()=>COLS.map(([k,n,h])=>`<button type="button" data-v="${k}" aria-label="${n}" title="${n}"><i style="background:${h}"></i></button>`).join('');
+const syncChips=f=>sh.querySelectorAll('[data-f]').forEach(g=>{const k=g.dataset.f;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(k==='sea'?f.sea.includes(b.dataset.v):String(f[k])===b.dataset.v)))});
+const pickChip=(e,f,after)=>{const b=e.target.closest('[data-f] button');if(!b)return;const k=b.closest('[data-f]').dataset.f,v=b.dataset.v;if(k==='sea')f.sea=f.sea.includes(v)?f.sea.filter(x=>x!==v):[...f.sea,v];else f[k]=k==='days'?+v:v;syncChips(f);after&&after()};
+
+const openItem=it=>{const isNew=!it,orig=it;const f=it?{...it,sea:[...(it.sea||[])]}:{kind:'item',id:uid('i'),no:0,name:'',cat:F.cat!=='all'?F.cat:'top',color:'black',sea:[],price:'',date:today(),wears:0,last:'',status:'own',note:'',photo:''};
+ sheet(`<h2>${isNew?'收进一件新衣服':'编辑 No.'+String(+f.no||0).padStart(3,'0')}</h2><form class="fm" id="fm" novalidate>
+ <div class="ph"><span class="pv" id="pv"></span><div><label class="ghost btnf pri" for="f-photo" style="color:#fff">选照片</label><input id="f-photo" type="file" accept="image/*" hidden> <button type="button" class="lnk" id="rmph">去掉照片</button><p class="mut">没有照片也行，会按品类和颜色画一件。</p></div></div>
+ <label class="fl" for="f-name">名字</label><input id="f-name" maxlength="40" placeholder="比如：灰色连帽卫衣" autocomplete="off">
+ <span class="fl">品类</span><div class="chips" data-f="cat">${catChips()}</div>
+ <span class="fl">颜色</span><div class="sw" data-f="color">${colSw()}</div>
+ <span class="fl">季节</span><div class="chips" data-f="sea">${SEAS.map(s=>`<button type="button" data-v="${s}">${s}</button>`).join('')}</div>
+ <div class="row3"><div><label class="fl" for="f-price">价格 ¥</label><input id="f-price" type="number" min="0" step="any" inputmode="decimal"></div><div><label class="fl" for="f-date">入手日期</label><input id="f-date" type="date"></div><div><label class="fl" for="f-wears">已穿次数</label><input id="f-wears" type="number" min="0" step="1" inputmode="numeric"></div></div>
+ <label class="fl" for="f-note">备注</label><textarea id="f-note" rows="2" maxlength="200" placeholder="在哪买的、怎么搭好看……"></textarea>
+ ${isNew?'':`<label class="chk"><input type="checkbox" id="f-gone"${f.status==='gone'?' checked':''}> 已退役（送人、卖掉或丢掉了）</label>`}
+ <p class="warn" id="f-warn"></p>
+ <div class="acts">${isNew?'':'<button type="button" class="ghost danger" id="f-del">删除</button>'}<span></span><button type="button" class="ghost" data-close>取消</button><button class="pri" type="submit">${isNew?'收进衣柜':'保存'}</button></div></form>`);
+ $('#f-name').value=f.name;$('#f-price').value=f.price===''?'':+f.price;$('#f-date').value=f.date||'';$('#f-wears').value=+f.wears||0;$('#f-note').value=f.note||'';
+ const pv=()=>{$('#pv').innerHTML=pic(f);$('#rmph').hidden=!okPhoto(f.photo)};
+ syncChips(f);pv();
+ sh.onclick=e=>pickChip(e,f,pv);
+ $('#f-photo').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{f.photo=await shrink(file);pv()}catch(_){toast('这张图片读不出来，换一张试试')}};
+ $('#rmph').onclick=()=>{f.photo='';pv()};
+ if(!isNew)$('#f-del').onclick=()=>{close();del(orig);toast(`已删除「${orig.name}」`,()=>put(orig))};
+ $('#fm').onsubmit=e=>{e.preventDefault();const nm=$('#f-name').value.trim();if(!nm){$('#f-warn').textContent='给它起个名字吧';$('#f-name').focus();return}
+  f.name=nm;f.price=Math.max(0,+$('#f-price').value||0);f.date=$('#f-date').value||today();f.wears=Math.max(0,Math.round(+$('#f-wears').value||0));f.note=$('#f-note').value.trim();if(!isNew)f.status=$('#f-gone').checked?'gone':'own';
+  if(isNew)f.no=nextNo(false);close();put(f);
+  const c=cfg(),mn=monthCount();toast(isNew&&f.date.slice(0,7)===today().slice(0,7)&&mn>c.limit?`已入册。本月已经收了 ${mn} 件，超过上限 ${c.limit} 件了`:isNew?`No.${String(f.no).padStart(3,'0')}「${f.name}」入册`:'已保存')}};
+
+const openWish=()=>{const c=cfg();const f={kind:'wish',id:uid('w'),name:'',cat:'top',color:'black',price:0,reason:'',days:c.cool,added:0,state:'wait',q:[false,false,false],decided:''};
+ sheet(`<h2>想买一件？先登记</h2><form class="fm" id="fm" novalidate>
+ <label class="fl" for="w-name">想买什么</label><input id="w-name" maxlength="40" placeholder="比如：燕麦色羊绒开衫" autocomplete="off">
+ <span class="fl">品类</span><div class="chips" data-f="cat">${catChips()}</div>
+ <span class="fl">颜色</span><div class="sw" data-f="color">${colSw()}</div>
+ <p class="warn" id="w-warn"></p>
+ <div class="row2"><div><label class="fl" for="w-price">价格 ¥</label><input id="w-price" type="number" min="0" step="any" inputmode="decimal"></div><div><span class="fl">冷静期</span><div class="chips" data-f="days">${[3,7,14,30].map(d=>`<button type="button" data-v="${d}">${d} 天</button>`).join('')}</div></div></div>
+ <label class="fl" for="w-reason">为什么想要</label><input id="w-reason" maxlength="60" placeholder="比如：通勤缺一件外套" autocomplete="off">
+ <div class="acts"><span></span><button type="button" class="ghost" data-close>取消</button><button class="pri" type="submit">开始冷静</button></div></form>`);
+ const warn=()=>{const s=own().filter(i=>i.cat===f.cat),sc=s.filter(i=>i.color===f.color).length;$('#w-warn').textContent=s.length?`你已经有 ${s.length} 件${CN[f.cat]}${sc?`，其中 ${sc} 件是${CC[f.color]}色的`:''}。`:''};
+ syncChips(f);warn();sh.onclick=e=>pickChip(e,f,warn);
+ $('#fm').onsubmit=e=>{e.preventDefault();const nm=$('#w-name').value.trim();if(!nm){$('#w-name').focus();return}
+  f.name=nm;f.price=Math.max(0,+$('#w-price').value||0);f.reason=$('#w-reason').value.trim();f.added=Date.now();close();put(f);toast(`「${f.name}」开始冷静 ${f.days} 天`)}};
+
+/* events */
+$('#rail').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){F.cat=b.dataset.cat;closet()}});
+['#q','#sort','#sea','#gone'].forEach(s=>$(s).addEventListener(s==='#q'?'input':'change',closet));
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const i=find(b.closest('[data-id]').dataset.id);if(!i)return;
+ if(b.dataset.act==='edit')openItem(i);else{const prev={...i},n={...i,wears:(+i.wears||0)+1,last:today()},l0=lv(prev.wears),l1=lv(n.wears);put(n);toast(l1>l0?`「${n.name}」升级成${LVN[l1]}了！`:`「${n.name}」第 ${n.wears} 次出场`,()=>put(prev))}});
+$('#v-wish').addEventListener('click',e=>{const b=e.target.closest('[data-wact]');if(!b)return;const w=find(b.closest('[data-id]').dataset.id);if(!w)return;const a=b.dataset.wact,prev={...w};
+ if(a==='skip'){put({...w,state:'skip',decided:today()});toast(`放弃了「${w.name}」，省下 ${yen(w.price)}`,()=>put(prev))}
+ else if(a==='rm'){del(w);toast('已删除这条记录',()=>put(prev))}
+ else if(a==='buy'){const it={kind:'item',id:uid('i'),no:nextNo(!!w.demo),name:w.name,cat:w.cat,color:w.color,sea:[],price:+w.price||0,date:today(),wears:0,last:'',status:'own',note:w.reason||'',photo:''};if(w.demo)it.demo=1;put({...w,state:'buy',decided:today()});put(it);toast(`「${w.name}」收进衣柜，编号 No.${String(it.no).padStart(3,'0')}`,()=>{put(prev);del(it)})}});
+$('#v-wish').addEventListener('change',e=>{const c=e.target.closest('[data-q]');if(!c)return;const w=find(c.closest('[data-id]').dataset.id);if(!w)return;const q=[0,1,2].map(k=>!!(Array.isArray(w.q)&&w.q[k]));q[+c.dataset.q]=c.checked;put({...w,q})});
+$('#v-dex').addEventListener('click',e=>{const li=e.target.closest('li[data-id]');if(li){const i=find(li.dataset.id);i&&openItem(i)}});
+const saveCfg=()=>{const l=Math.max(0,Math.min(99,Math.round(+$('#s-limit').value||0)));put({kind:'cfg',id:'cfg',limit:l,cool:+$('#s-cool').value||7})};
+$('#s-limit').addEventListener('change',saveCfg);$('#s-cool').addEventListener('change',saveCfg);
+/* backup: a JSON file outside Claude, the clipboard inside it (artifact pages cannot start downloads) */
+const inClaude=()=>!!(window.claude&&window.claude.use);
+$('#exp').addEventListener('click',async()=>{const c=S.docs.get('cfg'),docs=real().concat(c?[c]:[]);if(!real().length){toast('还没有自己的数据可以导出');return}
+ const data={app:'my-closet',version:1,exported:today(),docs};
+ if(!inClaude()){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download=`my-closet-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(`已导出 ${docs.length} 条数据`);return}catch(_){}}
+ try{await navigator.clipboard.writeText(JSON.stringify({...data,docs:docs.map(({photo,...o})=>o)}));toast(`已复制 ${docs.length} 条数据（不含照片）`)}catch(_){toast('浏览器不让复制，换个浏览器试试')}});
+const isDay=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v);
+const clean=o=>{if(!o||typeof o!=='object')return null;const id=String(o.id||'').slice(0,40);if(!/^[\w-]+$/.test(id))return null;
+ if(o.kind==='cfg')return{kind:'cfg',id:'cfg',limit:Math.max(0,Math.min(99,Math.round(+o.limit||0))),cool:[3,7,14,30].includes(+o.cool)?+o.cool:7};
+ const t=(v,n)=>String(v??'').trim().slice(0,n),cat=CN[o.cat]?o.cat:'top',color=CC[o.color]?o.color:'grey';
+ if(o.kind==='item')return{kind:'item',id,no:Math.max(0,Math.round(+o.no||0)),name:t(o.name,40)||'未命名',cat,color,sea:(Array.isArray(o.sea)?o.sea:[]).filter(x=>SEAS.includes(x)),price:Math.max(0,+o.price||0),date:isDay(o.date)?o.date:today(),wears:Math.max(0,Math.round(+o.wears||0)),last:isDay(o.last)?o.last:'',status:o.status==='gone'?'gone':'own',note:t(o.note,200),photo:okPhoto(o.photo)?o.photo:''};
+ if(o.kind==='wish')return{kind:'wish',id,name:t(o.name,40)||'未命名',cat,color,price:Math.max(0,+o.price||0),reason:t(o.reason,60),days:[3,7,14,30].includes(+o.days)?+o.days:7,added:Math.min(Date.now(),Math.max(0,+o.added||Date.now())),state:['wait','skip','buy'].includes(o.state)?o.state:'wait',q:[0,1,2].map(k=>!!(Array.isArray(o.q)&&o.q[k])),decided:isDay(o.decided)?o.decided:''};
+ return null};
+$('#imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text()),arr=Array.isArray(j)?j:j&&Array.isArray(j.docs)?j.docs:null;if(!arr)throw 0;const L=arr.map(clean).filter(Boolean);if(!L.length)throw 0;L.forEach(o=>put(o));toast(`已导入 ${L.length} 条数据`)}catch(_){toast('这个文件读不出来，请选择导出的备份 JSON')}});
+$('#fab').addEventListener('click',()=>view()==='wish'?openWish():openItem());
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+setInterval(()=>{if(view()==='wish'&&ov.hidden)wishV()},60000);
+
+/* storage: cloud per person, browser fallback */
+const fallback=()=>{if(S.mode!=='wait')return;S.mode='local';const p=S.pend;S.pend=[];loadLocal();p.forEach(([t,o])=>t==='set'?S.docs.set(o.id,o):S.docs.delete(o.id));if(p.length)saveLocal();render()};
+const boot=async()=>{const t=setTimeout(fallback,10000);
+ try{const cl=window.claude;if(!cl||!cl.use)throw 0;const db=await cl.use('db'),u=await cl.use('user');if(!db||!u)throw 0;const id=await u.id();if(!id)throw 0;
+  const col=db.collection('data/users/'+id);let first=true;
+  col.onSnapshot(s=>{clearTimeout(t);const was=S.mode,old=S.docs;S.mode='db';S.col=col;
+   S.docs=new Map(s.docs.map(d=>{const o=d.data()||{},k=String(o.id||d.id);return[k,{...o,id:k}]}));
+   if(first){first=false;const have=new Set(S.docs.keys());if(was==='local')old.forEach(o=>{if(!have.has(o.id)){S.docs.set(o.id,o);col.doc(o.id).set(o).catch(()=>{})}});
+    S.pend.forEach(([k,o])=>{if(k==='set'){S.docs.set(o.id,o);col.doc(o.id).set(o).catch(()=>{})}else{S.docs.delete(o.id);col.doc(o.id).delete().catch(()=>{})}});S.pend=[]}
+   render()},()=>{clearTimeout(t);fallback()});
+ }catch(e){clearTimeout(t);fallback()}};
+render();boot();
+}
+</script>
+</body>
+</html>
