@@ -2,7 +2,7 @@
 
 <h1>👗 MY CLOSET <code>我的衣柜</code></h1>
 
-<p><b>A sweet little wardrobe catalogue</b>: number every piece you already own, level it up by wearing it, and let a cooling-off list talk you out of buying more</p>
+<p><b>A minimal, lookbook-style wardrobe catalogue</b>: number every piece you already own, level it up by wearing it, and let a cooling-off list talk you out of buying more</p>
 
 <p><img src="https://img.shields.io/badge/build-none%20·%20single%20HTML-e34f26" alt="single HTML"> <img src="https://img.shields.io/badge/frontend-Vanilla%20JS-c9a400" alt="frontend Vanilla JS"> <img src="https://img.shields.io/badge/storage-localStorage%20%2B%20JSON%20backup-d94c86" alt="storage localStorage + JSON backup"> <img src="https://img.shields.io/badge/deploy-GitHub%20Pages-222222" alt="deploy GitHub Pages"> <img src="https://img.shields.io/badge/UI-中文-2ea44f" alt="UI 中文"> <img src="https://img.shields.io/badge/dependencies-0-b3263e" alt="dependencies 0"></p>
 
@@ -25,8 +25,8 @@
 - **算清每次成本**：自动算出单次穿着成本，提醒你哪些衣服好久没穿。
 - **冷静期**：想买的东西先等 3、7、14 或 30 天，同时列出已有的同类和同色衣服。
 - **图鉴和成就**：颜色图鉴、品类分布、不重样搭配数和 9 个成就徽章。
-- **备份**：导出、导入 JSON，照片一起保存。
-- **手机友好**：自动适配手机排版，底部悬浮导航，支持深色模式。
+- **备份与初始化**：导出、导入 JSON，照片一起保存；一键初始化成空衣柜，从零开始。
+- **ins 风界面**：米白底色、黑色细线、衬线数字和 4:5 的商品照式卡片；自动适配手机，支持深色模式。
 - **零依赖**：整个应用是一个 `index.html`，没有构建步骤。
 
 ### 页面模块
@@ -40,7 +40,7 @@
 | 冷静期 | 每件想买的东西一张卡片：冷静进度、已有的同类和同色衣服、三个自问问题、“不买了”和“买了”按钮 |
 | 冷静期 · 记录 | 放弃和买下的历史，以及累计省下的钱 |
 | 图鉴 | 不重样搭配数、总花费、平均单次成本、颜色图鉴、品类分布、成就、最值回票价和被冷落的衣服 |
-| 设置 | 每月最多新收几件、默认冷静期天数、导出 / 导入备份 |
+| 设置 | 每月最多新收几件、默认冷静期天数、导出 / 导入备份、一键初始化 |
 
 ### 规则
 
@@ -69,6 +69,8 @@
 | 导出备份 | `my-closet-<日期>.json` | 全部衣服、想买清单和设置，含照片 |
 | 导入备份 | — | 读取上面的文件；编号相同的条目会被覆盖，其他保留 |
 
+**一键初始化**：示例衣柜上方的“清空示例，从零开始”，或设置里的“一键初始化”。会删除全部衣服和冷静期记录，设置恢复默认（每月 3 件、冷静 7 天），示例数据也不再出现。删除前会提示先导出备份，删除后几秒内可以点“撤销”。
+
 JSON 格式：
 
 ```json
@@ -82,14 +84,14 @@ JSON 格式：
       "status": "own", "note": "", "photo": "data:image/jpeg;base64,…" },
     { "kind": "wish", "id": "w…", "name": "燕麦色羊绒开衫", "cat": "outer", "color": "beige", "price": 1290,
       "reason": "", "days": 7, "added": 1765400000000, "state": "wait", "q": [false, false, false], "decided": "" },
-    { "kind": "cfg", "id": "cfg", "limit": 3, "cool": 7 }
+    { "kind": "cfg", "id": "cfg", "limit": 3, "cool": 7, "started": true }
   ]
 }
 ```
 
 - `cat`：`top` `outer` `pants` `skirt` `dress` `shoes` `bag` `acc`。
 - `color`：`black` `white` `grey` `beige` `brown` `red` `pink` `orange` `yellow` `green` `blue` `navy` `denim` `purple`。
-- `status`：`own` 在穿，`gone` 已退役。`state`：`wait` 冷静中，`skip` 放弃，`buy` 买了。
+- `status`：`own` 在穿，`gone` 已退役。`state`：`wait` 冷静中，`skip` 放弃，`buy` 买了。`started` 为 `true` 时不再显示示例数据。
 - 导入时逐项校验：未知的品类和颜色会换成默认值，日期必须是 `YYYY-MM-DD`，照片只接受 JPEG、PNG、WebP 的 data URL。
 
 ### 快速开始
@@ -135,7 +137,7 @@ docs/preview.jpg              README 截图
 - 数据保存在浏览器的 localStorage 里，换浏览器、换设备或清除网站数据会丢失，请定期“导出备份”。照片会压缩到约 420 像素，但照片很多时仍可能超出浏览器约 5 MB 的存储上限。
 - 作为 Claude artifact 打开时，数据改存到你自己账号下的云端并在设备间同步；这时“导出备份”会复制到剪贴板，不含照片。
 - 衣服小图是按品类和颜色画的示意，不代表真实款式。
-- 第一次打开看到的是示例数据，收进第一件衣服后自动消失。
+- 第一次打开看到的是示例数据，收进第一件衣服或点“清空示例，从零开始”后消失。
 
 </details>
 
@@ -151,8 +153,8 @@ My Closet is for the clothes you already own. Every piece becomes a numbered swi
 - **Cost per wear**: worked out automatically, with reminders for pieces you have not worn in a long time.
 - **Cooling-off list**: wait 3, 7, 14 or 30 days before buying, with the similar and same-colour pieces you already own listed beside it.
 - **Collection and badges**: colour collection, category breakdown, outfit combinations and 9 badges.
-- **Backup**: export and import JSON, photos included.
-- **Phone friendly**: adapts to small screens with a floating tab bar; supports dark mode.
+- **Backup and reset**: export and import JSON, photos included; reset to an empty closet in one click to start from scratch.
+- **Instagram-style look**: oat-white ground, black hairlines, serif numerals and 4:5 product-shot cards; adapts to phones and supports dark mode.
 - **Zero dependencies**: the whole app is one `index.html` with no build step.
 
 ### Page sections
@@ -166,7 +168,7 @@ My Closet is for the clothes you already own. Every piece becomes a numbered swi
 | Cooling-off | One card per wanted item: progress, similar and same-colour pieces you own, three questions, “not buying” and “bought” buttons |
 | Cooling-off · history | Items given up and bought, and the total saved |
 | Collection | Outfit combinations, total spend, average cost per wear, colour collection, category breakdown, badges, best value and neglected pieces |
-| Settings | Monthly limit on new pieces, default cooling-off period, export / import backup |
+| Settings | Monthly limit on new pieces, default cooling-off period, export / import backup, one-click reset |
 
 ### Rules
 
@@ -195,7 +197,9 @@ At the bottom of the Collection page:
 | Export backup | `my-closet-<date>.json` | Every piece, the wish list and settings, photos included |
 | Import backup | — | Reads the file above; entries with the same id are replaced, the rest are kept |
 
-The JSON holds `app: "my-closet"`, `version`, `exported` and a `docs` array of `item`, `wish` and `cfg` records; see the Chinese section for a full example. `cat` is one of `top` `outer` `pants` `skirt` `dress` `shoes` `bag` `acc`; `color` is one of `black` `white` `grey` `beige` `brown` `red` `pink` `orange` `yellow` `green` `blue` `navy` `denim` `purple`. `status` is `own` or `gone`; `state` is `wait`, `skip` or `buy`. Import validates every field: unknown categories and colours fall back to defaults, dates must be `YYYY-MM-DD`, and photos are accepted only as JPEG, PNG or WebP data URLs.
+**One-click reset**: “清空示例，从零开始” (start from scratch) above the sample closet, or “一键初始化” (reset) in Settings. It deletes every piece and cooling-off record, restores the default settings (3 a month, 7-day cooling-off) and stops showing the sample data. It suggests exporting a backup first, and Undo is available for a few seconds afterwards.
+
+The JSON holds `app: "my-closet"`, `version`, `exported` and a `docs` array of `item`, `wish` and `cfg` records; see the Chinese section for a full example. `cat` is one of `top` `outer` `pants` `skirt` `dress` `shoes` `bag` `acc`; `color` is one of `black` `white` `grey` `beige` `brown` `red` `pink` `orange` `yellow` `green` `blue` `navy` `denim` `purple`. `status` is `own` or `gone`; `state` is `wait`, `skip` or `buy`; `started: true` in `cfg` hides the sample data. Import validates every field: unknown categories and colours fall back to defaults, dates must be `YYYY-MM-DD`, and photos are accepted only as JPEG, PNG or WebP data URLs.
 
 ### Getting started
 
@@ -240,7 +244,7 @@ docs/preview.jpg              README screenshot
 - Data lives in the browser's localStorage and is lost when you switch browser or device or clear site data, so export a backup regularly. Photos are shrunk to about 420 px, but many photos can still exceed the browser's roughly 5 MB limit.
 - When opened as a Claude artifact, data is saved to your own account in the cloud and syncs across devices; there, Export backup copies to the clipboard without photos.
 - The garment drawings are illustrations made from category and colour, not the real designs.
-- The first visit shows sample data, which disappears once you add your first piece.
+- The first visit shows sample data, which disappears once you add your first piece or press “start from scratch”.
 - The interface is in Chinese only.
 
 </details>
@@ -257,8 +261,8 @@ docs/preview.jpg              README screenshot
 - **1 回あたりのコスト**：自動で計算し、長く着ていない服をお知らせします。
 - **クールダウン**：欲しい物は 3・7・14・30 日待ってから。手持ちの同じ種類・同じ色の服も並べて表示します。
 - **図鑑と実績**：色の図鑑、カテゴリ別の内訳、コーディネートの組み合わせ数、9 つの実績バッジ。
-- **バックアップ**：JSON の書き出し・読み込み（写真も含む）。
-- **スマホ対応**：小さな画面に合わせたレイアウトとフローティングのタブバー。ダークモード対応。
+- **バックアップと初期化**：JSON の書き出し・読み込み（写真も含む）。ワンクリックで空のクローゼットに初期化し、ゼロから始められます。
+- **インスタ風のデザイン**：オフホワイトの地、黒の細線、セリフ体の数字、4:5 の商品写真風カード。スマホ対応、ダークモード対応。
 - **依存ゼロ**：アプリ全体が `index.html` 1 枚で、ビルド不要です。
 
 ### 画面構成
@@ -272,7 +276,7 @@ docs/preview.jpg              README screenshot
 | クールダウン | 欲しい物ごとのカード：経過、手持ちの同種・同色の服、3 つの質問、「買わない」「買った」ボタン |
 | クールダウン · 履歴 | 見送った物と買った物、節約した合計金額 |
 | 図鑑 | コーデの組み合わせ数、合計金額、平均の 1 回あたりコスト、色の図鑑、カテゴリ別の内訳、実績、コスパの良い服と着ていない服 |
-| 設定 | 月に増やせる枚数の上限、クールダウンの初期日数、バックアップの書き出し・読み込み |
+| 設定 | 月に増やせる枚数の上限、クールダウンの初期日数、バックアップの書き出し・読み込み、ワンクリック初期化 |
 
 ### ルール
 
@@ -301,7 +305,9 @@ docs/preview.jpg              README screenshot
 | バックアップを書き出す | `my-closet-<日付>.json` | すべての服、欲しい物リスト、設定（写真を含む） |
 | バックアップを読み込む | — | 上記のファイルを読み込みます。同じ ID の項目は上書きされ、それ以外は残ります |
 
-JSON には `app: "my-closet"`、`version`、`exported` と、`item`・`wish`・`cfg` を並べた `docs` 配列が入ります。完全な例は中国語のセクションを参照してください。`cat` は `top` `outer` `pants` `skirt` `dress` `shoes` `bag` `acc` のいずれか、`color` は `black` `white` `grey` `beige` `brown` `red` `pink` `orange` `yellow` `green` `blue` `navy` `denim` `purple` のいずれかです。`status` は `own` または `gone`、`state` は `wait`・`skip`・`buy` のいずれかです。読み込み時は全項目を検証します：不明なカテゴリと色は既定値に置き換え、日付は `YYYY-MM-DD` のみ、写真は JPEG・PNG・WebP の data URL のみ受け付けます。
+**ワンクリック初期化**：サンプルの上にある「清空示例，从零开始（サンプルを消してゼロから）」、または設定の「一键初始化（初期化）」。すべての服とクールダウンの記録を削除し、設定を既定値（月 3 着、7 日）に戻し、サンプルも表示しなくなります。実行前にバックアップの書き出しを勧め、実行後も数秒間は「撤销（元に戻す）」できます。
+
+JSON には `app: "my-closet"`、`version`、`exported` と、`item`・`wish`・`cfg` を並べた `docs` 配列が入ります。完全な例は中国語のセクションを参照してください。`cat` は `top` `outer` `pants` `skirt` `dress` `shoes` `bag` `acc` のいずれか、`color` は `black` `white` `grey` `beige` `brown` `red` `pink` `orange` `yellow` `green` `blue` `navy` `denim` `purple` のいずれかです。`status` は `own` または `gone`、`state` は `wait`・`skip`・`buy` のいずれかです。`cfg` の `started: true` はサンプルを表示しないことを表します。読み込み時は全項目を検証します：不明なカテゴリと色は既定値に置き換え、日付は `YYYY-MM-DD` のみ、写真は JPEG・PNG・WebP の data URL のみ受け付けます。
 
 ### はじめかた
 
@@ -346,7 +352,7 @@ docs/preview.jpg              README 用スクリーンショット
 - データはブラウザの localStorage に保存され、ブラウザや端末の変更、サイトデータの削除で消えます。定期的にバックアップを書き出してください。写真は約 420 px に縮小しますが、枚数が多いとブラウザの約 5 MB の上限を超えることがあります。
 - Claude の artifact として開いた場合、データは自分のアカウントのクラウドに保存され、端末間で同期されます。このときの書き出しは写真を含まず、クリップボードにコピーされます。
 - 服のイラストはカテゴリと色から描いたイメージで、実際のデザインではありません。
-- 初回はサンプルデータが表示され、最初の 1 着を追加すると自動で消えます。
+- 初回はサンプルデータが表示され、最初の 1 着を追加するか「ゼロから始める」を押すと消えます。
 - 画面は中国語のみです。
 
 </details>
