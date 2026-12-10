@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>我的衣柜</title>
-<meta name="claude:search" content="一个管理自己已有衣服的衣柜收藏 App，每件衣服是一张带编号的商品卡，记录品类、颜色、季节、价格（人民币或日元）和穿着次数，穿得越多等级越高。想买新衣服时先放进冷静期，页面会提示你已经有几件同类。还有颜色图鉴、成就、每次穿着成本统计、JSON 备份和一键初始化。界面是奢侈品官网式的极简风格：纯白底、居中字标、浅灰橱窗和胶囊按钮。">
+<meta name="claude:search" content="一个管理自己已有衣服的衣柜收藏 App，每件衣服是一张带编号的商品卡，记录品类、颜色、季节、价格（人民币或日元）和穿着次数，穿得越多等级越高。想买新衣服时先放进冷静期，页面会提示你已经有几件同类。还有颜色图鉴、成就、每次穿着成本统计、JSON 备份和一键初始化，右上角可以切换浅色和深色模式。界面是奢侈品官网式的极简风格：纯白底、居中字标、浅灰橱窗和胶囊按钮。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
@@ -15,8 +15,8 @@
    COLOUR pure white ground, warm black ink, pale stone tiles, one muted red for neglect
    TYPE Jost (geometric, Futura-like) for numbers and Latin + Noto Sans SC light
    LAYOUT laptop: nav | wordmark | add button, window, figure strip, centred category tabs, 4-col tiles; phone: wordmark bar, window, 2x2 figures, scrolling tabs, 2-col tiles, bottom tab bar */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0e0d);--ink:light-dark(#19110b,#f4f1ec);--mut:light-dark(#6e6862,#a39d96);--line:light-dark(#e7e4e0,#2a2724);--tile:light-dark(#f6f5f3,#1a1816);--tile2:light-dark(#eeebe7,#24211f);--warn:light-dark(#9b2c2c,#e39a9a);--sil:light-dark(#d2cdc6,#3a3632)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#fff,#0f0e0d);--ink:light-dark(#19110b,#f4f1ec);--mut:light-dark(#6e6862,#a39d96);--line:light-dark(#e7e4e0,#2a2724);--tile:light-dark(#f6f5f3,#1a1816);--tile2:light-dark(#eeebe7,#24211f);--warn:light-dark(#9b2c2c,#e39a9a);--sil:light-dark(#d2cdc6,#3a3632)}
+:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -31,6 +31,7 @@ h1,h2,h3{margin:0;font-weight:400;line-height:1.25;letter-spacing:.06em;text-wra
 .eyebrow{margin:0;font-size:13px;letter-spacing:.24em;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>try{if(localStorage.getItem('closet.mode')==='dark')document.documentElement.dataset.mode='dark'}catch(e){}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient></defs></svg>
@@ -44,12 +45,16 @@ h1,h2,h3{margin:0;font-weight:400;line-height:1.25;letter-spacing:.06em;text-wra
 .brand{text-decoration:none;color:var(--ink);text-align:center;display:grid;line-height:1.1}
 .brand h1{font-size:clamp(20px,2.4vw,26px);letter-spacing:.42em;margin-right:-.42em;font-weight:400}
 .brand span{font-size:11px;letter-spacing:.5em;margin-right:-.5em;color:var(--mut);margin-top:4px}
-.add{justify-self:end;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-size:14px;letter-spacing:.12em;transition:opacity .2s}
+.act{justify-self:end;display:flex;gap:8px;align-items:center}
+.mode{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:none;color:var(--ink);display:grid;place-items:center;padding:0;transition:border-color .2s}
+.mode:hover{border-color:var(--ink)}
+.mode svg{width:18px;height:18px}
+.add{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-size:14px;letter-spacing:.12em;transition:opacity .2s}
 .add:hover{opacity:.85}
 .add .pl{font-size:18px;line-height:1;font-weight:300}
 @media(max-width:760px){
  .hd{min-height:58px}
- .brand{grid-column:2}.add{grid-column:3}
+ .brand{grid-column:2}.act{grid-column:3}
  .tabs{position:fixed;left:0;right:0;bottom:0;width:auto;justify-self:stretch;z-index:30;background:var(--bg);border-top:1px solid var(--line);padding:0 8px env(safe-area-inset-bottom);justify-content:space-around;gap:0}
  .tabs a{flex:1;justify-content:center;border-bottom:0;min-height:54px;position:relative}
  .tabs a[aria-current=page]::after{content:"";position:absolute;bottom:10px;left:50%;width:18px;margin-left:-9px;height:1px;background:var(--ink)}
@@ -61,7 +66,7 @@ h1,h2,h3{margin:0;font-weight:400;line-height:1.25;letter-spacing:.06em;text-wra
 <header class="hd">
  <nav class="tabs" id="tabs" aria-label="页面"><a href="#closet" data-v="closet">衣柜</a><a href="#wish" data-v="wish">冷静期</a><a href="#dex" data-v="dex">图鉴</a></nav>
  <a class="brand" href="#closet"><h1>我的衣柜</h1><span>MY CLOSET</span></a>
- <button class="add" id="fab" type="button"><span class="pl">+</span><span class="tx">收一件</span></button>
+ <div class="act"><button class="mode" id="mode" type="button"></button><button class="add" id="fab" type="button"><span class="pl">+</span><span class="tx">收一件</span></button></div>
 </header>
 
 <style>
@@ -554,6 +559,12 @@ const openInit=()=>{const n=real().filter(o=>o.kind==='item').length,m=real().fi
  sheet(`<h2>一键初始化</h2><p>${has?`会删除你记录的 <b>${n}</b> 件衣服和 <b>${m}</b> 条冷静期记录，每月上限和冷静期恢复默认，然后从一个空衣柜开始。货币和汇率设置会保留。`:'会清掉示例数据，从一个空衣柜开始。'}</p>${has?'<p class="warn">删除后只能在几秒内撤销，建议先导出一份备份。</p>':''}<div class="acts">${has?'<button type="button" class="ghost" id="i-bak">先导出备份</button>':''}<span></span><button type="button" class="ghost" data-close>取消</button><button type="button" class="pri dz" id="i-go">确认初始化</button></div>`);
  if(has)$('#i-bak').onclick=()=>$('#exp').click();
  $('#i-go').onclick=()=>{close();wipe()}};
+/* light / dark: light by default, the choice is remembered in this browser */
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/></svg>';
+const paintMode=()=>{const dk=document.documentElement.dataset.mode==='dark',b=$('#mode');b.innerHTML=dk?SUN:MOON;b.setAttribute('aria-label',dk?'切换到浅色模式':'切换到深色模式');b.title=b.getAttribute('aria-label')};
+$('#mode').addEventListener('click',()=>{const m=document.documentElement.dataset.mode==='dark'?'light':'dark';document.documentElement.dataset.mode=m;try{localStorage.setItem('closet.mode',m)}catch(e){}paintMode()});
+paintMode();
 $('#fresh').addEventListener('click',wipe);
 $('#init').addEventListener('click',openInit);
 $('#fab').addEventListener('click',()=>view()==='wish'?openWish():openItem());
